@@ -1,32 +1,40 @@
 # Ollama Flask LLM Interface
 
-Bu proje, yerel Ollama CLI kullanarak bir web arayüzünden LLM sorgusu yapmanızı sağlar.
+This project lets you query an LLM from a web interface using the local Ollama CLI.
 
-## Gereksinimler
+## Requirements
 
 - Python 3
 - Ollama CLI (`ollama`)
-- `qwen2.5-coder:3b` modelinin Ollama'da yüklü olması
+- The `qwen2.5-coder:3b` model installed in Ollama
 
-## Kurulum
+## Installation
 
-1. `requirements.txt` içindeki paketleri yükleyin:
+1. Create and activate a virtual environment:
 
 ```bash
-python3 -m pip install -r requirements.txt
+cd /home/ubuntu/VBL1
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-2. `ollama` yüklü değilse yükleyin veya sistemde `ollama` komutunun erişilebilir olduğundan emin olun.
+2. Install the Python dependencies:
 
-3. Modelinizi Ollama ile yükleyin:
+```bash
+pip install -r requirements.txt
+```
+
+3. If `ollama` is not installed, install it or make sure the `ollama` command is available in your shell.
+
+4. Pull the model you want to use:
 
 ```bash
 ollama pull qwen2.5-coder:3b
 ```
 
-## Çalıştırma
+## Running
 
-Sanal ortamı oluşturup bağımlılıkları yüklediyseniz, uygulamayı şu şekilde başlatın:
+Start the app from the project root:
 
 ```bash
 cd /home/ubuntu/VBL1
@@ -34,23 +42,24 @@ source .venv/bin/activate
 python llm.py
 ```
 
-Veya doğrudan venv Python ile:
+Or run it directly with the virtual environment Python:
 
 ```bash
 cd /home/ubuntu/VBL1
 ./.venv/bin/python llm.py
 ```
 
-Eğer `run.sh` çalıştırma izni verilmişse, şu şekilde de başlatabilirsiniz:
+If `run.sh` is executable, you can also start the app with:
 
 ```bash
 cd /home/ubuntu/VBL1
 ./run.sh
 ```
 
-Sonra tarayıcıda `http://localhost:5000` adresine gidin.
+Then open your browser at `http://localhost:5000`.
 
-## Notlar
+## Notes
 
-- Web arayüzünde model seçimi mevcut, ancak proje varsayılan olarak `qwen2.5-coder:3b` modelini kullanır.
-- `Flask` yüklü olmadığı için `requirements.txt` eklendi.
+- The web interface includes a model selector. You can choose `qwen2.5:7b`, `qwen2.5-coder:3b`, or another supported model.
+- The app sends model, system instructions, and prompt data to `llm.py`, which forwards the request to Ollama.
+- `requirements.txt` includes `Flask` so the app can run as a local web service.
