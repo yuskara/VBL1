@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LLM Interface</title>
+
+    <!-- Highlight.js for syntax highlighting -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* DARK MODE */
+        body.dark {
+            background: #1e1e1e;
+            color: #e0e0e0;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: #2f3b52;
+            color: white;
+            padding: 25px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.2);
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            font-size: 22px;
+        }
+
+        .sidebar label {
+            margin-top: 20px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .sidebar select,
+        .sidebar textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+        }
+
+        .sidebar button {
+            margin-top: 25px;
+            width: 100%;
+            padding: 12px;
+            background: #4a6cf7;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .sidebar button:hover {
+            background: #3a57d6;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 290px;
+            padding: 30px;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 8px;
+            min-height: 120px;
+            white-space: pre-wrap;
+            font-size: 15px;
+            transition: background 0.3s;
+        }
+
+        body.dark #result {
+            background: #2a2a2a;
+        }
+
+        /* LOADING SPINNER */
+        .spinner {
+            border: 4px solid #ddd;
+            border-top: 4px solid #4a6cf7;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* DARK MODE TOGGLE BUTTON */
+        .dark-toggle {
+            margin-top: 20px;
+            background: #222;
+            color: #fff;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .dark-toggle:hover {
+            background: #444;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>LLM Interface</h2>
+
+        <label for="model">Model</label>
+        <select id="model">
+            <option value="qwen2.5:7b" selected>qwen2.5:7b</option>
+            <option value="qwen2.5-coder:3b">qwen2.5-coder:3b</option>
+            <option value="gpt-4">GPT-4</option>
+        </select>
+
+        <label for="system">System Instructions</label>
+        <textarea id="system" rows="4"></textarea>
+
+        <label for="prompt">Prompt</label>
+        <textarea id="prompt" rows="4"></textarea>
+
+        <button onclick="queryLLM()">Submit</button>
+
+        <div class="dark-toggle" onclick="toggleDarkMode()">🌙 Toggle Dark Mode</div>
+    </div>
+
+    <div class="main">
+        <h1>Response</h1>
+
+        <div class="spinner" id="spinner"></div>
+
+        <pre><code id="result" class="hljs"></code></pre>
+    </div>
+
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark");
+        }
+
+        async function queryLLM() {
+            const model = document.getElementById('model').value;
+            const system = document.getElementById('system').value;
+            const prompt = document.getElementById('prompt').value;
+
+            const spinner = document.getElementById('spinner');
+            const resultBox = document.getElementById('result');
+
+            resultBox.textContent = "";
+            spinner.style.display = "block";
+
+            const response = await fetch('/query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model, system, prompt }),
+            });
+
+            const data = await response.json();
+
+            spinner.style.display = "none";
+
+            resultBox.textContent = data.result;
+
+            // Apply syntax highlighting
+            hljs.highlightElement(resultBox);
+        }
+    </script>
+</body>
+</html>
